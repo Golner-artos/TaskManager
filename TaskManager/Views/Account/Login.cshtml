@@ -1,0 +1,29 @@
+﻿@model LoginViewModel
+@{
+    ViewData["Title"] = "Вход";
+}
+
+<div class="card narrow">
+    <h1>Вход</h1>
+
+    <form asp-action="Login" method="post">
+        <div asp-validation-summary="ModelOnly" class="error"></div>
+        <input type="hidden" asp-for="ReturnUrl" />
+
+        <label asp-for="UserName"></label>
+        <input asp-for="UserName" autocomplete="username" />
+        <span asp-validation-for="UserName" class="error"></span>
+
+        <label asp-for="Password"></label>
+        <input asp-for="Password" autocomplete="current-password" />
+        <span asp-validation-for="Password" class="error"></span>
+
+        <label class="checkbox">
+            <input asp-for="RememberMe" /> Запомнить меня
+        </label>
+
+        <button type="submit" class="btn">Войти</button>
+    </form>
+
+    <p class="hint">Нет аккаунта? <a asp-action="Register">Зарегистрироваться</a></p>
+</div>

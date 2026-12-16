@@ -1,0 +1,71 @@
+﻿@model NotesPageViewModel
+@{
+    ViewData["Title"] = "Мои заметки";
+}
+
+<h1>Мои заметки</h1>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="message">@message</div>
+}
+
+<section class="card">
+    <h2>Новая заметка</h2>
+    <form asp-action="Create" method="post">
+        <label asp-for="NewNote.Title"></label>
+        <input asp-for="NewNote.Title" placeholder="Например: Сдать лабораторную" />
+        <span asp-validation-for="NewNote.Title" class="error"></span>
+
+        <label asp-for="NewNote.Content"></label>
+        <textarea asp-for="NewNote.Content" rows="3" placeholder="Подробности (необязательно)"></textarea>
+        <span asp-validation-for="NewNote.Content" class="error"></span>
+
+        <button type="submit" class="btn">Добавить</button>
+    </form>
+</section>
+
+<form asp-action="Index" method="get" class="search">
+    <input type="text" name="search" value="@Model.Search" placeholder="Поиск по заголовку и тексту..." />
+    <button type="submit" class="btn">Найти</button>
+    @if (!string.IsNullOrWhiteSpace(Model.Search))
+    {
+        <a asp-action="Index" class="btn btn-light">Сбросить</a>
+    }
+</form>
+@if (!string.IsNullOrWhiteSpace(Model.Search))
+{
+    <p class="hint">Результаты поиска по «@Model.Search»: найдено @Model.Notes.Count</p>
+}
+
+@if (Model.Notes.Count == 0)
+{
+    <p class="empty">
+        @(string.IsNullOrWhiteSpace(Model.Search) ? "У вас пока нет заметок." : "Ничего не найдено.")
+    </p>
+}
+else
+{
+    <ul class="notes">
+        @foreach (var note in Model.Notes)
+        {
+            <li class="note">
+                <div class="note-body">
+                    <h3>@note.Title</h3>
+                    @if (!string.IsNullOrWhiteSpace(note.Content))
+                    {
+                        <p>@note.Content</p>
+                    }
+                    <small>Создано: @note.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small>
+                </div>
+
+                <form asp-action="Delete" method="post"
+                      onsubmit="return confirm('Удалить эту заметку?');">
+                    <input type="hidden" name="id" value="@note.Id" />
+                    <input type="hidden" name="search" value="@Model.Search" />
+                    <button type="submit" class="btn btn-danger">Удалить</button>
+                </form>
+            </li>
+        }
+    </ul>
+}
